@@ -308,11 +308,14 @@ def _read_docx(path: Path, svc: Services, name: str) -> IRResult:
         pkg = build_package(data["title"] or Path(name).stem, data["blocks"], assets=data["assets"],
                             sections=data.get("sections"),
                             publication={"authors": [data["author"][:200]]} if data["author"] else None)
+        if data.get("book_layouts"):
+            pkg.document.setdefault("extensions", {}).setdefault("slai.writer", {})["book_layouts"] = data["book_layouts"]
         _fix_language(pkg)
         return IRResult(pkg, "python-docx", warnings=data["warnings"],
                         features=["headings", "paragraphs and alignment/spacing", "lists", "tables incl. merged cells",
                                   "font family/size/colour", "bold/italic/underline/strike", "hyperlinks", "page breaks",
-                                  "page size and margins", "headers and footers", "inline images"] +
+                                  "page size and margins", "mirrored margins and the binding gutter", "headers and footers",
+                                  "inline images"] +
                                  (["editable Writer shapes reconstructed from DrawingML presets"]
                                   if data.get("shapes") else []),
                         dropped=data["dropped"] + ["Unsupported text boxes, advanced drawing effects and unknown shape presets"])

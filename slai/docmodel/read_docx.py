@@ -214,6 +214,27 @@ def _document_sections(document: Any) -> list[dict[str, Any]]:
     return sections
 
 
+def _book_layouts(document: Any, sections: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Mirrored margins and the binding gutter, in the shape the writers take them (``slai.writer.book_layouts``).
+
+    Word keeps mirroring and the gutter's edge for the whole document and the gutter's width for each section."""
+    settings = document.settings.element
+    mirrored, at_top = (settings.find(_W + name) is not None and settings.find(_W + name).get(_W + "val") not in ("0", "false", "off")
+                        for name in ("mirrorMargins", "gutterAtTop"))
+    books: dict[str, dict[str, Any]] = {}
+    for model, section in zip(sections, document.sections):
+        entry: dict[str, Any] = {"mirror": True} if mirrored else {}
+        # Word stores twentieths of a point; a tenth of a millimetre gives back what was typed.
+        gutter = round(_mm(section.gutter) or 0.0, 1)
+        if 0 < gutter <= 100:
+            entry["gutter_mm"] = gutter
+            if at_top:
+                entry["gutter_position"] = "top"
+        if entry:
+            books[model["id"]] = entry
+    return books
+
+
 def read_docx(path: str) -> dict[str, Any]:
     try:
         import docx  # type: ignore
@@ -415,7 +436,7 @@ def read_docx(path: str) -> dict[str, Any]:
     title = (core.title or "").strip()
     if document.settings.odd_and_even_pages_header_footer or any(s.different_first_page_header_footer for s in document.sections):
         dropped.append("different first-page or odd/even headers and footers (not yet supported by SLDC 1.x)")
-    return {"blocks": blocks, "assets": assets, "sections": sections,
+    return {"blocks": blocks, "assets": assets, "sections": sections, "book_layouts": _book_layouts(document, sections),
             "title": title, "author": (core.author or "").strip(),
             "language": None, "dropped": dropped, "warnings": warnings, "images": state["images"],
             "shapes": state["shapes"]}
