@@ -335,7 +335,7 @@ def write_rtf(package: Any, dest: Path, opts: WriteOptions) -> WriteResult:
             leader = {"dot": "\\tldot", "hyphen": "\\tlhyph", "underscore": "\\tlul", "middleDot": "\\tlmdot", None: ""}[word_leader(look)]
             kinds = {"left": "", "center": "\\tqc", "right": "\\tqr"}
             stops = "".join(f"{kinds[stop['align']]}{leader if stop['leader'] else ''}\\tx{round(stop['x'] * 20)}" for stop in plan["stops"])
-            body = "".join(text if part == "text" else "\\tab " if part == "tab" else "\\~\\~\\~" if part == "gap" else field for part in plan["sequence"])
+            body = "".join(text if part == "text" else "\\tab " if part == "tab" else "\\~\\~\\~" if part == "gap" else "\\~" if part == "space" else field for part in plan["sequence"])
             out.append(f"\\pard\\plain\\f0\\fs{fs}\\sa60{stops}{ctrl} {body}\\par\n")
         elif t == "quote":
             out.append(f"\\pard\\plain\\f0\\fs{fs}\\li720\\ri720\\sa120\\i{ctrl} {inline(block, base)}\\par\n")

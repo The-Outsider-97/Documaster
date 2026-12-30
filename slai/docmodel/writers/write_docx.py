@@ -509,6 +509,8 @@ def write_docx(package: Any, dest: Path, opts: WriteOptions) -> WriteResult:
                     p.add_run("\t")
                 elif part == "gap":
                     p.add_run("   ")
+                elif part == "space":
+                    p.add_run(" ")
                 else:
                     add_field(p, f"PAGEREF {target} \\h", label)
         elif t == "quote":

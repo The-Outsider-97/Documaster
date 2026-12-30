@@ -148,7 +148,7 @@ def place_entry(look: dict[str, Any], plan: dict[str, Any], number_w: float, fir
 def tab_plan(look: dict[str, Any], width: float, indent: float, right_indent: float, column_w: float, text_align: str = "left") -> dict[str, Any]:
     """The same arrangement for programs that lay a line out with tab stops (Word, RTF): the order of the parts of an entry and the tab stop each tab goes to.
 
-    ``sequence`` lists ``"text"``, ``"number"``, ``"tab"`` and ``"gap"`` (a few spaces) in the order they are written; the n-th ``"tab"`` goes to ``stops[n]``, a
+    ``sequence`` lists ``"text"``, ``"number"``, ``"tab"``, ``"gap"`` (a few spaces) and ``"space"`` (one, which keeps the leader clear of what it starts from) in the order they are written; the n-th ``"tab"`` goes to ``stops[n]``, a
     ``{"x": points from the left margin, "align": "left" | "center" | "right", "leader": bool}``. Only the tab that crosses the gap between the text and the number
     carries the leader. Such programs cannot wrap a heading around a number column or space the marks of a leader, so those two are left to them."""
     plan = plan_entry(look, width, indent, right_indent, column_w, 0.0, 0.0)
@@ -167,11 +167,11 @@ def tab_plan(look: dict[str, Any], width: float, indent: float, right_indent: fl
         if look["number_align"] != "left":                                        # the number is set inside its column, so it needs a tab of its own to get there
             sequence.append("tab")
             stops.append({**number_stop, "leader": False})
-        sequence += ["number", "tab", "text"]
+        sequence += ["number", "tab", "text"] if sequence else ["number", "space", "tab", "text"]       # after a right or centre tab a space would move the number
         stops.append({"x": text0 if align == "left" else text1 if align == "right" else (text0 + text1) / 2, "align": align, "leader": True})
         return {"sequence": sequence, "stops": stops, "position": position}
     if align == "left":
-        return {"sequence": ["text", "tab", "number"], "stops": [number_stop], "position": position}
+        return {"sequence": ["text", "space", "tab", "number"], "stops": [number_stop], "position": position}
     first = {"x": text1 if align == "right" else (text0 + text1) / 2, "align": align, "leader": False}
     return {"sequence": ["tab", "text", "tab", "number"], "stops": [first, number_stop], "position": position}
 
